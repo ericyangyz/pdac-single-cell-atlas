@@ -1,0 +1,99 @@
+"dataset","list","side","metric","value"
+"UNC-sc","Master","proCAF","Gene share",0.26
+"UNC-sc","Master","restCAF","Gene share",0.826666666666667
+"UNC-sc","SCISSORS","proCAF","Gene share",0.38
+"UNC-sc","SCISSORS","restCAF","Gene share",0.866666666666667
+"Peng/PDAC","Master","proCAF","Gene share",0.76
+"Peng/PDAC","Master","restCAF","Gene share",0.76
+"Peng/PDAC","SCISSORS","proCAF","Gene share",0.666666666666667
+"Peng/PDAC","SCISSORS","restCAF","Gene share",0.66
+"Werba","Master","proCAF","Gene share",0.82
+"Werba","Master","restCAF","Gene share",0.866666666666667
+"Werba","SCISSORS","proCAF","Gene share",0.64
+"Werba","SCISSORS","restCAF","Gene share",0.6
+"Chan-seng-yue/resectable","Master","proCAF","Gene share",0.66
+"Chan-seng-yue/resectable","Master","restCAF","Gene share",0.76
+"Chan-seng-yue/resectable","SCISSORS","proCAF","Gene share",0.75
+"Chan-seng-yue/resectable","SCISSORS","restCAF","Gene share",0.36
+"Zhang/primary","Master","proCAF","Gene share",0.98
+"Zhang/primary","Master","restCAF","Gene share",1
+"Zhang/primary","SCISSORS","proCAF","Gene share",0.86
+"Zhang/primary","SCISSORS","restCAF","Gene share",1
+"Zhou","Master","proCAF","Gene share",0.76
+"Zhou","Master","restCAF","Gene share",0.66
+"Zhou","SCISSORS","proCAF","Gene share",0.56
+"Zhou","SCISSORS","restCAF","Gene share",0.44
+"Leem","Master","proCAF","Gene share",0.866666666666667
+"Leem","Master","restCAF","Gene share",0.64
+"Leem","SCISSORS","proCAF","Gene share",0.786666666666667
+"Leem","SCISSORS","restCAF","Gene share",0.62
+"Lin/PDAC_subset","Master","proCAF","Gene share",0.96
+"Lin/PDAC_subset","Master","restCAF","Gene share",0.76
+"Lin/PDAC_subset","SCISSORS","proCAF","Gene share",0.72
+"Lin/PDAC_subset","SCISSORS","restCAF","Gene share",0.36
+"Steele/PDAC_subset","Master","proCAF","Gene share",1
+"Steele/PDAC_subset","Master","restCAF","Gene share",0.96
+"Steele/PDAC_subset","SCISSORS","proCAF","Gene share",0.833333333333333
+"Steele/PDAC_subset","SCISSORS","restCAF","Gene share",0.56
+"Hwang/untreated","Master","proCAF","Gene share",0.36
+"Hwang/untreated","Master","restCAF","Gene share",0.44
+"Hwang/untreated","SCISSORS","proCAF","Gene share",0.340277777777778
+"Hwang/untreated","SCISSORS","restCAF","Gene share",0.24
+"Grunwald","Master","proCAF","Gene share",0.56
+"Grunwald","Master","restCAF","Gene share",0.36
+"Grunwald","SCISSORS","proCAF","Gene share",0.52
+"Grunwald","SCISSORS","restCAF","Gene share",0.458333333333333
+"Lee/PDAC","Master","restCAF","Gene share",0.4
+"Lee/PDAC","SCISSORS","restCAF","Gene share",0.28
+"Hwang/treated","Master","proCAF","Gene share",0.32
+"Hwang/treated","Master","restCAF","Gene share",0.34
+"Hwang/treated","SCISSORS","proCAF","Gene share",0.3125
+"Hwang/treated","SCISSORS","restCAF","Gene share",0.22
+"UNC-sc","Master","proCAF","Separation",0.22
+"UNC-sc","Master","restCAF","Separation",0.346666666666667
+"UNC-sc","SCISSORS","proCAF","Separation",0.26
+"UNC-sc","SCISSORS","restCAF","Separation",0.526666666666667
+"Peng/PDAC","Master","proCAF","Separation",0.48
+"Peng/PDAC","Master","restCAF","Separation",0.5
+"Peng/PDAC","SCISSORS","proCAF","Separation",0.375
+"Peng/PDAC","SCISSORS","restCAF","Separation",0.4
+"Werba","Master","proCAF","Separation",0.606666666666667
+"Werba","Master","restCAF","Separation",0.586666666666667
+"Werba","SCISSORS","proCAF","Separation",0.453333333333333
+"Werba","SCISSORS","restCAF","Separation",0.32
+"Chan-seng-yue/resectable","Master","proCAF","Separation",0.42
+"Chan-seng-yue/resectable","Master","restCAF","Separation",0.44
+"Chan-seng-yue/resectable","SCISSORS","proCAF","Separation",0.5
+"Chan-seng-yue/resectable","SCISSORS","restCAF","Separation",0.14
+"Zhang/primary","Master","proCAF","Separation",0.34
+"Zhang/primary","Master","restCAF","Separation",0.46
+"Zhang/primary","SCISSORS","proCAF","Separation",0.42
+"Zhang/primary","SCISSORS","restCAF","Separation",0.6
+"Zhou","Master","proCAF","Separation",0.68
+"Zhou","Master","restCAF","Separation",0.42
+"Zhou","SCISSORS","proCAF","Separation",0.4
+"Zhou","SCISSORS","restCAF","Separation",0.12
+"Leem","Master","proCAF","Separation",0.646666666666667
+"Leem","Master","restCAF","Separation",0.146666666666667
+"Leem","SCISSORS","proCAF","Separation",0.546666666666667
+"Leem","SCISSORS","restCAF","Separation",0.233333333333333
+"Lin/PDAC_subset","Master","proCAF","Separation",0.6
+"Lin/PDAC_subset","Master","restCAF","Separation",0.44
+"Lin/PDAC_subset","SCISSORS","proCAF","Separation",0.24
+"Lin/PDAC_subset","SCISSORS","restCAF","Separation",0.08
+"Steele/PDAC_subset","Master","proCAF","Separation",0.12
+"Steele/PDAC_subset","Master","restCAF","Separation",0.48
+"Steele/PDAC_subset","SCISSORS","proCAF","Separation",0.0416666666666667
+"Steele/PDAC_subset","SCISSORS","restCAF","Separation",0.24
+"Hwang/untreated","Master","proCAF","Separation",-0.04
+"Hwang/untreated","Master","restCAF","Separation",0.34
+"Hwang/untreated","SCISSORS","proCAF","Separation",0.00694444444444448
+"Hwang/untreated","SCISSORS","restCAF","Separation",0.173333333333333
+"Grunwald","Master","proCAF","Separation",0.12
+"Grunwald","Master","restCAF","Separation",-0.04
+"Grunwald","SCISSORS","proCAF","Separation",0
+"Grunwald","SCISSORS","restCAF","Separation",0.0833333333333333
+"Hwang/treated","Master","proCAF","Separation",0.09
+"Hwang/treated","Master","restCAF","Separation",0.28
+"Hwang/treated","SCISSORS","proCAF","Separation",0.0520833333333333
+"Hwang/treated","SCISSORS","restCAF","Separation",0.16

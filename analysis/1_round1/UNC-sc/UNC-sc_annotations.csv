@@ -1,0 +1,14 @@
+sample_name,cluster,label
+UNC-sc,0,CAF
+UNC-sc,1,T_cell
+UNC-sc,2,CAF
+UNC-sc,3,Macrophage
+UNC-sc,4,T_cell
+UNC-sc,5,CAF
+UNC-sc,6,Epithelial
+UNC-sc,7,Endothelial
+UNC-sc,8,CAF
+UNC-sc,9,Epithelial
+UNC-sc,10,NK_cell
+UNC-sc,11,Schwann
+UNC-sc,12,B_cell

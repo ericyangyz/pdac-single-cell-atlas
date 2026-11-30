@@ -1,0 +1,14 @@
+# run logs
+logs/
+*.out
+Rplots.pdf
+
+# intermediate files rebuilt by the scripts
+figures/*/extract/
+figures/umap/
+figures/*/preview_*.pdf
+figures/*/panel_recurrence.rds
+
+.Rhistory
+.RData
+.DS_Store

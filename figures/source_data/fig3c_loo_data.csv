@@ -1,0 +1,105 @@
+"dataset","list","side","metric","value"
+"UNC-sc","Master","Basal-like","Gene share",0.253333333333333
+"UNC-sc","Master","Classical","Gene share",0.4
+"UNC-sc","SCISSORS","Basal-like","Gene share",0.146666666666667
+"UNC-sc","SCISSORS","Classical","Gene share",0.44
+"Peng/PDAC","Master","Basal-like","Gene share",0.67
+"Peng/PDAC","Master","Classical","Gene share",0.848
+"Peng/PDAC","SCISSORS","Basal-like","Gene share",0.37
+"Peng/PDAC","SCISSORS","Classical","Gene share",0.904
+"Werba","Master","Basal-like","Gene share",0.275
+"Werba","Master","Classical","Gene share",0.708571428571429
+"Werba","SCISSORS","Basal-like","Gene share",0.27
+"Werba","SCISSORS","Classical","Gene share",0.702857142857143
+"Chan-seng-yue/resectable","Master","Basal-like","Gene share",0.81
+"Chan-seng-yue/resectable","Master","Classical","Gene share",0.795
+"Chan-seng-yue/resectable","SCISSORS","Basal-like","Gene share",0.7
+"Chan-seng-yue/resectable","SCISSORS","Classical","Gene share",0.9
+"Zhang/primary","Master","Basal-like","Gene share",0.786666666666667
+"Zhang/primary","Master","Classical","Gene share",0.906666666666667
+"Zhang/primary","SCISSORS","Basal-like","Gene share",0.626666666666667
+"Zhang/primary","SCISSORS","Classical","Gene share",0.773333333333333
+"Zhou","Master","Basal-like","Gene share",0.0733333333333333
+"Zhou","Master","Classical","Gene share",0.152
+"Zhou","SCISSORS","Basal-like","Gene share",0.02
+"Zhou","SCISSORS","Classical","Gene share",0.336
+"Leem","Master","Basal-like","Gene share",0.72
+"Leem","Master","Classical","Gene share",0.82
+"Leem","SCISSORS","Basal-like","Gene share",0.634285714285714
+"Leem","SCISSORS","Classical","Gene share",0.84
+"Lin/PDAC_subset","Master","Basal-like","Gene share",0.72
+"Lin/PDAC_subset","Master","Classical","Gene share",0.8
+"Lin/PDAC_subset","SCISSORS","Basal-like","Gene share",0.54
+"Lin/PDAC_subset","SCISSORS","Classical","Gene share",0.786666666666667
+"Steele/PDAC_subset","Master","Basal-like","Gene share",0.57
+"Steele/PDAC_subset","Master","Classical","Gene share",0.7
+"Steele/PDAC_subset","SCISSORS","Basal-like","Gene share",0.43
+"Steele/PDAC_subset","SCISSORS","Classical","Gene share",0.73
+"Hwang/untreated","Master","Basal-like","Gene share",0.28
+"Hwang/untreated","Master","Classical","Gene share",0.234285714285714
+"Hwang/untreated","SCISSORS","Basal-like","Gene share",0.406666666666667
+"Hwang/untreated","SCISSORS","Classical","Gene share",0.285714285714286
+"Moncada","Master","Basal-like","Gene share",0.36
+"Moncada","Master","Classical","Gene share",0.33
+"Moncada","SCISSORS","Basal-like","Gene share",0.4
+"Moncada","SCISSORS","Classical","Gene share",0.38
+"Lee/PDAC","Master","Basal-like","Gene share",0.213333333333333
+"Lee/PDAC","Master","Classical","Gene share",0.74
+"Lee/PDAC","SCISSORS","Basal-like","Gene share",0.186666666666667
+"Lee/PDAC","SCISSORS","Classical","Gene share",0.8
+"Hwang/treated","Master","Basal-like","Gene share",0.253333333333333
+"Hwang/treated","Master","Classical","Gene share",0.19
+"Hwang/treated","SCISSORS","Basal-like","Gene share",0.346666666666667
+"Hwang/treated","SCISSORS","Classical","Gene share",0.130208333333333
+"UNC-sc","Master","Basal-like","Separation",-0.0666666666666667
+"UNC-sc","Master","Classical","Separation",0.28
+"UNC-sc","SCISSORS","Basal-like","Separation",-0.0533333333333333
+"UNC-sc","SCISSORS","Classical","Separation",0.0933333333333333
+"Peng/PDAC","Master","Basal-like","Separation",0.046
+"Peng/PDAC","Master","Classical","Separation",0.378
+"Peng/PDAC","SCISSORS","Basal-like","Separation",-0.086
+"Peng/PDAC","SCISSORS","Classical","Separation",0.324
+"Werba","Master","Basal-like","Separation",-0.0392857142857143
+"Werba","Master","Classical","Separation",0.553571428571429
+"Werba","SCISSORS","Basal-like","Separation",0.00142857142857145
+"Werba","SCISSORS","Classical","Separation",0.417857142857143
+"Chan-seng-yue/resectable","Master","Basal-like","Separation",0.245
+"Chan-seng-yue/resectable","Master","Classical","Separation",0.315
+"Chan-seng-yue/resectable","SCISSORS","Basal-like","Separation",0.22
+"Chan-seng-yue/resectable","SCISSORS","Classical","Separation",0.23
+"Zhang/primary","Master","Basal-like","Separation",0.266666666666667
+"Zhang/primary","Master","Classical","Separation",0.213333333333333
+"Zhang/primary","SCISSORS","Basal-like","Separation",0.173333333333333
+"Zhang/primary","SCISSORS","Classical","Separation",0.0399999999999999
+"Zhou","Master","Basal-like","Separation",-0.0946666666666667
+"Zhou","Master","Classical","Separation",0.152
+"Zhou","SCISSORS","Basal-like","Separation",-0.068
+"Zhou","SCISSORS","Classical","Separation",0.276
+"Leem","Master","Basal-like","Separation",0.0866666666666667
+"Leem","Master","Classical","Separation",0.42
+"Leem","SCISSORS","Basal-like","Separation",0.194285714285714
+"Leem","SCISSORS","Classical","Separation",0.342857142857143
+"Lin/PDAC_subset","Master","Basal-like","Separation",0.253333333333333
+"Lin/PDAC_subset","Master","Classical","Separation",0.62
+"Lin/PDAC_subset","SCISSORS","Basal-like","Separation",0.193333333333333
+"Lin/PDAC_subset","SCISSORS","Classical","Separation",0.426666666666667
+"Steele/PDAC_subset","Master","Basal-like","Separation",0.0800000000000001
+"Steele/PDAC_subset","Master","Classical","Separation",0.39
+"Steele/PDAC_subset","SCISSORS","Basal-like","Separation",0.0900000000000001
+"Steele/PDAC_subset","SCISSORS","Classical","Separation",0.3
+"Hwang/untreated","Master","Basal-like","Separation",0.102857142857143
+"Hwang/untreated","Master","Classical","Separation",0.0476190476190476
+"Hwang/untreated","SCISSORS","Basal-like","Separation",0.223809523809524
+"Hwang/untreated","SCISSORS","Classical","Separation",0.0357142857142857
+"Moncada","Master","Basal-like","Separation",0.24
+"Moncada","Master","Classical","Separation",0.17
+"Moncada","SCISSORS","Basal-like","Separation",0.23
+"Moncada","SCISSORS","Classical","Separation",0.0733333333333334
+"Lee/PDAC","Master","Basal-like","Separation",-0.156666666666667
+"Lee/PDAC","Master","Classical","Separation",0.46
+"Lee/PDAC","SCISSORS","Basal-like","Separation",-0.123333333333333
+"Lee/PDAC","SCISSORS","Classical","Separation",0.293333333333333
+"Hwang/treated","Master","Basal-like","Separation",0.153333333333333
+"Hwang/treated","Master","Classical","Separation",0.11
+"Hwang/treated","SCISSORS","Basal-like","Separation",0.261666666666667
+"Hwang/treated","SCISSORS","Classical","Separation",-0.0642361111111111

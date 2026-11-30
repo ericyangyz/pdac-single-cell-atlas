@@ -1,0 +1,14 @@
+\documentclass{article}
+\usepackage[paperwidth=183mm,paperheight=258.81mm,margin=0mm]{geometry}
+\usepackage{graphicx,tikz,fontspec}
+\setmainfont{Liberation Sans}
+\pagestyle{empty}
+\begin{document}
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=north west,inner sep=0] at (current page.north west) {\includegraphics[width=89mm]{fig1a_flowchart.pdf}};
+\node[anchor=north east,inner sep=0] at (current page.north east) {\includegraphics[width=89mm]{fig1bc.pdf}};
+\node[anchor=north west,inner sep=0,font=\fontsize{8}{8}\selectfont\bfseries] at ([xshift=0mm]current page.north west) {a};
+\node[anchor=north west,inner sep=0,font=\fontsize{8}{8}\selectfont\bfseries] at ([xshift=94mm]current page.north west) {b};
+\node[anchor=north west,inner sep=0,font=\fontsize{8}{8}\selectfont\bfseries] at ([xshift=94mm,yshift=-111mm]current page.north west) {c};
+\end{tikzpicture}
+\end{document}

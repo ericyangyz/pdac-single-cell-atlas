@@ -1,0 +1,41 @@
+"dataset","class","n_cells","share"
+"Chan-Seng-Yue","Basal-like",6860,0.289879568983731
+"Elyada","Basal-like",281,0.272023233301065
+"Hwang T*†","Basal-like",3678,0.117948882403874
+"Hwang U*","Basal-like",21149,0.343043908452418
+"Lee","Basal-like",1062,0.389438943894389
+"Leem","Basal-like",5740,0.494529163435858
+"Lin†","Basal-like",473,0.180810397553517
+"Moncada","Basal-like",573,0.174588665447898
+"Peng","Basal-like",6634,0.522033364809569
+"Steele","Basal-like",3080,0.321536694853325
+"UNC-sc","Basal-like",284,0.39010989010989
+"Werba","Basal-like",19615,0.465903422721551
+"Zhang","Basal-like",2609,0.308319546206571
+"Zhou","Basal-like",23712,0.486429934149794
+"Chan-Seng-Yue","Classical",12824,0.541897316712445
+"Elyada","Classical",752,0.727976766698935
+"Hwang T*†","Classical",23965,0.768527723439053
+"Hwang U*","Classical",26493,0.429725389693598
+"Lee","Classical",1543,0.565823248991566
+"Leem","Classical",5315,0.457913328164039
+"Lin†","Classical",1859,0.710626911314985
+"Moncada","Classical",2613,0.796160877513711
+"Peng","Classical",5274,0.415014164305949
+"Steele","Classical",4557,0.475728155339806
+"UNC-sc","Classical",251,0.34478021978022
+"Werba","Classical",20988,0.498515474691813
+"Zhang","Classical",5853,0.691680453793429
+"Zhou","Classical",21445,0.439924508174862
+"Chan-Seng-Yue","Not usable",3981,0.168223114303824
+"Hwang T*†","Not usable",3540,0.113523394157073
+"Hwang U*","Not usable",14009,0.227230701853985
+"Lee","Not usable",122,0.0447378071140447
+"Leem","Not usable",552,0.0475575084001034
+"Lin†","Not usable",284,0.108562691131498
+"Moncada","Not usable",96,0.0292504570383912
+"Peng","Not usable",800,0.0629524708844822
+"Steele","Not usable",1942,0.202735149806869
+"UNC-sc","Not usable",193,0.26510989010989
+"Werba","Not usable",1498,0.0355811025866369
+"Zhou","Not usable",3590,0.0736455576753441

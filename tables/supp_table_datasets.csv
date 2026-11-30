@@ -1,0 +1,16 @@
+Dataset,Study,Accession,Technology,Subset used,Samples,Cells,CAF,Epithelial,Enrichment
+UNC-sc,Peng 2026 (PMID 41707654),GSE311788,sc,all,6,"7,274","3,268",750,none
+Hwang T*,Hwang 2022 (PMID 35902743),GSE202051,"sn, 10x 3'",treated,26,"116,024","44,860","31,183",none
+Hwang U*,Hwang 2022 (PMID 35902743),GSE202051,"sn, 10x 3'",untreated,18,"108,964","25,453","61,651",none
+Lin,Lin 2020 (PMID 32988401),GSE154778,"sc, 10x 3' v2 (one sample v1)",primary,10,"5,785","1,735","2,616",none
+Peng,Peng 2019 (PMID 31273297),CRA001160,"sc, 10x 3' v2",PDAC (normal excluded),24,"40,559","10,912","12,708",none
+Zhang,Zhang 2023 (PMID 37612267),GSE197177,"sc, 10x 3'",primary,3,"27,684","4,035","8,462",none
+Zhou,Cui Zhou 2022 (PMID 35995947),HTAN,sc,"scRNA-seq cohort: 21 patients (14 treated), incl. 4 normal adjacent samples",21,"247,785","34,913","48,747",none
+Werba,Werba 2023 (PMID 36781852),GSE205013,"sc, 10x 3' v3",primary,17,"90,587","9,708","42,101",none
+Elyada,Elyada 2019 (PMID 31197017),"dbGaP phs001840 (SRR9274536–39, 42, 44)",sc,all,6,"16,697","1,309","1,033",none
+Steele,Steele 2020 (PMID 34296197),GSE155698,"sc, 10x",PDAC (adjacent normal excluded),17,"41,059","2,303","9,579",none
+Lee,Lee 2021 (PMID 34426439),GSE156405,"sc, 10x",PDAC (metastases excluded),5,"9,642",414,"2,727",none
+Moncada,Moncada 2020 (PMID 31932730),GSE111672,"sc, inDrop",all,2,"3,743",13,"3,282",none
+Chan-Seng-Yue,Chan-Seng-Yue 2020 (PMID 31932696),EGAD00010001811,sc,resectable,13,"27,251","2,317","23,665",epithelial enriched (immunomagnetic negative selection)
+Leem,Kim 2024 (PMID 38297291),GSE194247,"sc, 10x 5' v1.1",all,5,"30,491","16,041","11,607",non-immune cells only
+Grunwald,Grünwald 2021 (PMID 34644529),GSE166571,"sc, 10x 3' v3, MULTI-seq",1 sample,1,"13,191","13,191",0,primary CAF culture

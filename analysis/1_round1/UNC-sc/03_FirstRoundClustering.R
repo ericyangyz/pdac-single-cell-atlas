@@ -1,0 +1,537 @@
+
+# remotes::install_version("Seurat", version = "5.2.0")
+# packageVersion("SingleR")
+# install.packages("BiocManager")
+# BiocManager::install(version = "3.18") 
+# BiocManager::install("SingleR")  
+# remotes::install_github("jr-leary7/SCISSORS")
+# BiocManager::install("scran")
+# 
+
+library(dbplyr) 
+library(ggplot2)       # pretty plots
+library(Seurat)
+library(VAM)           # single cell GSEA)
+library(dplyr)         # tidy data 
+library(SingleR)       # cell type assignment
+library(janitor)       # clean data
+library(magrittr)      # pipes
+library(decoderr)      # de novo deconvolution
+library(SCISSORS)      # our package
+library(mixtools)      # Gaussian mixture model estimation
+library(ggsignif)      # significance bars
+library(patchwork)     # align plots
+library(latex2exp)     # LaTeX
+library(paletteer)     # color palettes
+library(reticulate)    # Python interface
+library(kableExtra)    # pretty tables
+library(wesanderson)   # more color palettesa
+library(SingleCellExperiment)
+library(pals)
+library(gridExtra)
+library(remotes)
+library(ROCR)
+library(glue)
+
+gc()
+
+author_name = "UNC-sc"
+
+# merged (all 6 samples together) 03 for UNC-sc, derived from the by-sample 03 -- same
+# body (PrepareData -> SingleR -> decoder -> VAM -> AddModuleScore -> plots)
+
+# set dir for loading and saving data------------------------------------------
+fig_dir  <- glue("/work/users/y/a/yangy23/00_single_cell_RNA/public_scRNA_project/merged+bySample/{author_name}/figure/")
+data_dir <- glue("/work/users/y/a/yangy23/00_single_cell_RNA/public_scRNA_project/merged+bySample/{author_name}/data/")
+dir.create(fig_dir,  recursive = TRUE, showWarnings = FALSE)
+dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+
+
+
+sc_QC <- readRDS(paste0(data_dir,"03_seurat_object_QC.rds"))
+
+sc_QC <- NormalizeData(sc_QC)
+sc_QC <- FindVariableFeatures(sc_QC)
+sc_QC <- ScaleData(sc_QC)
+
+# options(future.globals.maxSize = 10 * 1024^3)
+sc_Pre <- PrepareData(seurat.object = sc_QC, 
+                      use.sct = TRUE,
+                      n.HVG = 3000,
+                      regress.mt = TRUE,
+                      regress.cc = FALSE,
+                      n.PC = 20,
+                      which.dim.reduc = c("tsne", "umap"),
+                      initial.resolution = .5,
+                      use.parallel = FALSE)
+DimPlot(sc_Pre,raster=FALSE,reduction = "umap",label = TRUE,group.by = "seurat_clusters") 
+dim(sc_Pre@meta.data)
+
+# singleR----------------------------------------------------------------------
+sc_singleR <- sc_Pre
+## sc reference data
+sc_ref <- readRDS("/work/users/x/l/xlpeng/scRNAseq_reference/singleR_ref_scPDAC.Rds")
+sc_preds <- SingleR(#test = data.frame(sc@assays$SCT@data), 
+  test = GetAssayData(sc_singleR , assay = "RNA", layer = "data"), 
+  ref = sc_ref, 
+  labels = sc_ref$label, 
+  method = "cluster", 
+  clusters = sc_singleR $seurat_clusters, 
+  de.method = "wilcox")
+
+sc_singleR [["SingleR.labels.sc"]] <- sc_preds$labels[match(sc_singleR [[]][["seurat_clusters"]], rownames(sc_preds))]
+
+rm(sc_preds)
+gc()
+
+## Bulk Tissue RNA-seq Reference Data
+bulk_ref <- celldex::HumanPrimaryCellAtlasData()
+sc_preds <- SingleR(test = GetAssayData(sc_singleR , assay = "RNA", slot = "data"), 
+                    ref = bulk_ref, 
+                    labels = bulk_ref$label.main, 
+                    method = "cluster", 
+                    clusters = sc_singleR $seurat_clusters, 
+                    de.method = "wilcox")
+
+sc_singleR [["SingleR.labels.bulk"]] <- sc_preds$labels[match(sc_singleR [[]][["seurat_clusters"]], rownames(sc_preds))]
+
+DimPlot(sc_singleR,raster=FALSE,reduction = "umap",label = TRUE,group.by = "SingleR.labels.sc") 
+DimPlot(sc_singleR,raster=FALSE,reduction = "umap",label = TRUE,group.by = "SingleR.labels.bulk") 
+
+saveRDS(sc_singleR ,paste0(data_dir,"04_seruat_object_singleR.Rds"))
+
+# decoder-----------------------------------------------------------------------
+data_tmp <- sc_singleR
+decoderWeights <- Decon_single_sample(refSet = "TCGA_RNAseq_PAAD",
+                                      data = data_tmp@assays$SCT$data,
+                                      geneIDType = "geneSymbol")
+
+decoderWeights <- Norm_PDAC_weights(decoderWeights)
+for(comp in names(decoderWeights)) {
+  data_tmp <- AddMetaData(data_tmp, decoderWeights[,comp], comp)
+}
+
+
+sc_singleR_decoder <- data_tmp
+saveRDS(sc_singleR_decoder,paste0(data_dir,"05_seruat_object_singleR_Decoders.Rds"))
+
+
+# VAM--------------------------------------------------------------------------- 
+# seurat.object <- readRDS(paste0(data_dir,"04_",Project_name,"_seruat_object_singleR.Rds")) 
+# sc_singleR_decoder <- readRDS(paste0(data_dir,"05_seruat_object_singleR_Decoders.Rds")) 
+## prepare gene-sets
+gene_sets_Elyada <- readRDS("/work/users/c/h/changfei/Other_Markers/Our_markerGenes/Genes_Elyada.rds") 
+gene_sets_SCISSORS_top5 <- readRDS("/work/users/c/h/changfei/00_SCISSORS/data/VAM_Markers_version5th/Top5/combined/VAM_Scissors_Allmarkers_top5_combined.Rds") 
+gene_sets_SCISSORS_top25 <- readRDS("/work/users/c/h/changfei/00_SCISSORS/data/VAM_Markers_version5th/Top25/combined/VAM_Scissors_Allmarkers_Top25_combined.Rds") 
+gene_sets_LM22 <- readRDS("/work/users/x/l/xlpeng/scRNAseq_reference/Genes_LM22.rds") 
+gene_sets_PNET <- readRDS("/work/users/x/l/xlpeng/scRNAseq_reference/Genes_PNET_DECODER.rds") 
+gene_sets_Zhou <- readRDS("/work/users/c/h/changfei/Other_Markers/VAM_gene_list/PDAC_marker_Zhou.Rds")
+
+Gene_list <- list(
+  gene_sets_Elyada = gene_sets_Elyada, 
+  gene_sets_SCISSORS_top5 = gene_sets_SCISSORS_top5,
+  gene_sets_SCISSORS_top25 = gene_sets_SCISSORS_top25 ,
+  gene_sets_LM22 = gene_sets_LM22, 
+  gene_sets_PNET = gene_sets_PNET,
+  gene_sets_Zhou = gene_sets_Zhou
+)
+
+gene_sets <- list()
+for (level1 in names(Gene_list)) {
+  for (name2 in names(Gene_list[[level1]])) {
+    gene_sets[[name2]] <- Gene_list[[level1]][[name2]]
+  }
+}
+
+sc_VAM_list <- list()
+
+source('/work/users/c/h/changfei/R_functions/VAM_Functions.R') 
+for (assay_name in c("SCT", "RNA")) {
+  
+  message(paste0("Running VAM for assay: ", assay_name))
+  
+  DefaultAssay(sc_singleR_decoder) <- assay_name
+  sc_singleR_decoder@active.assay <- assay_name
+  
+  data_mat <- GetAssayData(sc_singleR_decoder, assay = assay_name, slot = "data")
+  gene_ids <- rownames(data_mat)
+  
+  gene.set.collection <- createGeneSetCollection_mouse_human(
+    gene.ids = gene_ids, 
+    gene.set.collection = gene_sets
+  )
+  
+  non_zero_genes <- rownames(data_mat[rowMeans(data_mat) > 0, ])
+  
+  gene.set.collection_filter <- createGeneSetCollection_mouse_human(
+    gene.ids = non_zero_genes,
+    gene.set.collection = gene_sets
+  )
+  
+  gene_set_sizes <- sapply(gene.set.collection_filter, length)
+  gene.set.collection_filter <- gene.set.collection_filter[gene_set_sizes > 2]
+  
+  print(dim(GetAssayData(sc_singleR_decoder, assay = assay_name, slot = "counts")))
+  print(dim(GetAssayData(sc_singleR_decoder, assay = assay_name, slot = "data")))
+  
+  sc_VAM <- vamForSeurat(
+    sc_singleR_decoder,
+    gene.set.collection = gene.set.collection_filter,
+    center = FALSE,
+    gamma = FALSE,
+    sample.cov = FALSE,
+    return.dist = TRUE
+  )
+  
+  DefaultAssay(sc_VAM) <- "VAMcdf"
+  
+  sc_VAM_list[[assay_name]] <- sc_VAM
+  rm(sc_VAM)
+}
+
+# Save result
+saveRDS(sc_VAM_list, paste0(data_dir, "06_seruat_object_singleR_Decoders_VAM.Rds"))
+
+
+# seurat geneset enrichment function--------------------------------------------
+sc_singleR_decoder <- readRDS(paste0(data_dir,"05_seruat_object_singleR_Decoders.Rds"))
+
+## prepare gene-sets
+gene_sets_Elyada <- readRDS("/work/users/c/h/changfei/Other_Markers/Our_markerGenes/Genes_Elyada.rds") 
+gene_sets_SCISSORS_top5 <- readRDS("/work/users/c/h/changfei/00_SCISSORS/data/VAM_Markers_version5th/Top5/combined/VAM_Scissors_Allmarkers_top5_combined.Rds") 
+gene_sets_SCISSORS_top25 <- readRDS("/work/users/c/h/changfei/00_SCISSORS/data/VAM_Markers_version5th/Top25/combined/VAM_Scissors_Allmarkers_Top25_combined.Rds") 
+gene_sets_LM22 <- readRDS("/work/users/x/l/xlpeng/scRNAseq_reference/Genes_LM22.rds") 
+gene_sets_PNET <- readRDS("/work/users/x/l/xlpeng/scRNAseq_reference/Genes_PNET_DECODER.rds") 
+gene_sets_Zhou <- readRDS("/work/users/c/h/changfei/Other_Markers/VAM_gene_list/PDAC_marker_Zhou.Rds")
+
+
+Gene_list <- list(
+  gene_sets_Elyada = gene_sets_Elyada, 
+  gene_sets_SCISSORS_top5 = gene_sets_SCISSORS_top5,
+  gene_sets_SCISSORS_top25 = gene_sets_SCISSORS_top25 ,
+  gene_sets_LM22 = gene_sets_LM22, 
+  gene_sets_PNET = gene_sets_PNET,
+  gene_sets_Zhou = gene_sets_Zhou
+)
+
+gene_sets <- list()
+
+for (level1 in names(Gene_list)) {
+  for (name2 in names(Gene_list[[level1]])) {
+    gene_sets[[name2]] <- Gene_list[[level1]][[name2]]
+  }
+}
+
+
+
+sc_singleR_decoder_AddModuleScore <-sc_singleR_decoder 
+# Loop over both SCT and RNA assays
+gene_sets_final <- list()
+for (assay_name in c("SCT", "RNA")) {
+  
+  message(paste0("Running for assay: ", assay_name))
+  
+  # Set default and active assay
+  DefaultAssay(sc_singleR_decoder_AddModuleScore) <- assay_name
+  sc_singleR_decoder_AddModuleScore@active.assay <- assay_name
+  
+  data_mat <- GetAssayData(sc_singleR_decoder_AddModuleScore, assay = assay_name, slot = "data")
+  
+  for (Geneset_name in names(gene_sets)) {
+    gene_set_tmp <- gene_sets[[Geneset_name]]
+    gene_set_tmp <- gene_set_tmp[which(gene_set_tmp %in% rownames(data_mat))]
+    gene_sets_final[[assay_name]][[Geneset_name]] <- gene_set_tmp
+    
+    if (length(gene_set_tmp) > 0) {
+      for (nb in c(20, 15, 10, 5)) {
+        ok <- tryCatch({
+          sc_singleR_decoder_AddModuleScore <- AddModuleScore(object = sc_singleR_decoder_AddModuleScore,
+                                                              features = list(gene_set_tmp),
+                                                              name = paste0(Geneset_name,"_",assay_name,"_AddModuleScore_"),
+                                                              assay = assay_name,
+                                                              ctrl = 80,
+                                                              nbin = nb,
+                                                              seed = 312)
+          TRUE
+        }, error = function(e) FALSE)
+        # small samples can't always make 20 bins, which kills the run. try 20 first
+        # (same as merged) so working samples are unchanged, only failing ones drop lower.
+        if (ok) { if (nb != 20) message("  AddModuleScore nbin fell back to ", nb, " for ", Geneset_name, " (", assay_name, ")"); break }
+      }
+    }
+  }
+}
+
+# Save result
+saveRDS(sc_singleR_decoder_AddModuleScore, paste0(data_dir, "06_seruat_object_singleR_Decoders_AddModuleScore.Rds"))
+
+
+
+# make plot list----------------------------------------------------------------
+title_size <- 20
+## Dimplot------------------------
+data_tmp <- sc_singleR_decoder
+Dimplot_firstRound <- list()
+#group.by_list <- c("seurat_clusters","sample_name","sample_type","SingleR.labels.sc","SingleR.labels.bulk")
+group.by_list <- c("seurat_clusters","SingleR.labels.sc","SingleR.labels.bulk")
+for (name in group.by_list) {
+  Dimplot_firstRound[[name]] <- DimPlot(data_tmp,
+                                        raster=FALSE,
+                                        reduction = "umap",
+                                        label = TRUE,
+                                        group.by = name)+
+    scale_color_manual(values = cols25())+ 
+    theme(plot.title = element_text(size = title_size)) 
+}
+
+## VAM plot ----------------------
+#sc_VAM_list <- readRDS(paste0(data_dir, "06_seruat_object_singleR_Decoders_VAM.Rds"))
+gene_sets_data_index <- data_frame(
+  data_name = names(Gene_list)
+)
+
+VAM_plots <- list()
+for (name_VAM in names(sc_VAM_list)) {
+  
+  sc_VAM <- sc_VAM_list[[name_VAM]]
+  DefaultAssay(sc_VAM) <- "VAMcdf"
+  
+  VAM_gene_sets <- list() 
+  for (name_geneset in gene_sets_data_index$data_name) { 
+    VAM_gene_sets[[name_geneset]] <- intersect(names(get(name_geneset)),rownames(sc_VAM@assays$VAMcdf$data)) 
+  } 
+  
+  for (name in names(VAM_gene_sets)) { 
+    for (featuresTmp in VAM_gene_sets[[name]]) { 
+      VAM_plots[[name_VAM]][["FeaturePlot"]][[name]][[featuresTmp]] <- FeaturePlot(sc_VAM,  
+                                                                                   reduction = "umap",  
+                                                                                   features = featuresTmp, 
+                                                                                   cols  =c("lightgrey", "red"), 
+                                                                                   pt.size = 0.1,
+                                                                                   raster=FALSE)+ 
+        theme_classic(base_size=15)+
+        theme(plot.title = element_text(hjust = 0.5, size = 18, face = "bold"))+
+        ggtitle(featuresTmp)
+      
+      VAM_plots[[name_VAM]][["ViolinPlot"]][[name]][[featuresTmp]] <- VlnPlot(sc_VAM,
+                                                                              features = featuresTmp,
+                                                                              group.by = "seurat_clusters",  # or any column in meta.data
+                                                                              pt.size = 0,                   # optionally remove jitter dots
+                                                                              slot = "data") + 
+        scale_fill_paletteer_d("ggthemes::Classic_20")+ 
+        theme_classic(base_size=15)+
+        theme(legend.position = "none",
+              plot.title = element_text(hjust = 0.5,face = "bold")) + 
+        xlab("cell_label") +
+        ylab(paste0("VAM Score"))+
+        ggtitle(featuresTmp)
+    } 
+  } 
+}
+
+# seurat gene enrichment plot
+sc_singleR_decoder_AddModuleScore <- readRDS(paste0(data_dir, "06_seruat_object_singleR_Decoders_AddModuleScore.Rds"))
+
+
+data_tmp <- sc_singleR_decoder_AddModuleScore
+Plot_SeruatEnrich <- list()
+for (assay_name in c("SCT", "RNA")) {
+  for (name_data in names(Gene_list)) {
+    for (Geneset_name in names(Gene_list[[name_data]])) {
+      featuresTmp  <-paste0(Geneset_name,"_",assay_name,"_AddModuleScore_1")
+      if(featuresTmp %in% colnames(data_tmp@meta.data)){
+        Plot_SeruatEnrich[[assay_name]][["FeaturePlot"]][[name_data]][[featuresTmp]] <- FeaturePlot(data_tmp,  
+                                                                                                    reduction = "umap",  
+                                                                                                    features = featuresTmp, 
+                                                                                                    cols  =c("lightgrey", "red"), 
+                                                                                                    pt.size = 0.1,
+                                                                                                    raster=FALSE)+ 
+          theme_classic(base_size=15)+
+          theme(plot.title = element_text(hjust = 0.5, size = 18, face = "bold"))+
+          ggtitle(Geneset_name)
+        
+        
+        Plot_SeruatEnrich[[assay_name]][["ViolinPlot"]][[name_data]][[featuresTmp]] <- VlnPlot(data_tmp,
+                                                                                               features = featuresTmp,
+                                                                                               group.by = "seurat_clusters",  # or any column in meta.data
+                                                                                               pt.size = 0,                   # optionally remove jitter dots
+                                                                                               slot = "data") +
+          scale_fill_paletteer_d("ggthemes::Classic_20")+
+          theme_classic(base_size=15)+
+          theme(legend.position = "none",
+                plot.title = element_text(hjust = 0.5,face = "bold")) +
+          xlab("cell_label") +
+          ylab(paste0(sub("_AddModuleScore_1$", "", featuresTmp)))+
+          ggtitle(Geneset_name)
+        
+      }
+    }
+  }
+}
+
+
+# decoder plot -----------------------------------------------------------------
+data_tmp <- sc_singleR_decoder
+plots_decoder <- list()
+#decoder_names <- names(decoderWeights)
+data_tmp <- AddMetaData(data_tmp, as.data.frame(decoderWeights))
+decoder_names <- colnames(decoderWeights)
+for(comp in decoder_names) {
+  plots_decoder[[comp]] <- FeaturePlot(data_tmp, reduction = "umap", features = comp, pt.size = 0.3) +
+    theme(plot.title = element_text(size = title_size))+
+    ggtitle(paste(comp)) 
+}
+
+
+# marker gene feature plot------------------------------------------------------
+core_markers_named <- c(
+  "Epithelial"     = "EPCAM",
+  "Endothelial"    = "PECAM1",
+  "Fibroblast"     = "COL1A1",
+  "Pericyte"       = "PDGFRB",
+  "B_cell"         = "CD79A",
+  "T_cell"         = "CD3D",
+  "CD4_T_cell"     = "CD4",
+  "CD8_T_cell"     = "CD8A",
+  "NK_cell"        = "NKG7",
+  "Monocyte"       = "CD14",
+  "Macrophage"     = "CD68",
+  "Neutrophil"     = "S100A8"
+)
+
+# drop markers missing from this sample - one absent gene (e.g. COL1A1 in a
+# fibroblast-poor sample) would otherwise kill FeaturePlot. merged object had them all.
+core_markers_named <- core_markers_named[core_markers_named %in% rownames(sc_singleR_decoder)]
+
+MarkerGene_Featureplot_list <- list()
+for (name in names(core_markers_named)) {
+  gene_tmp <- core_markers_named[[name]]
+  Featureplot_tmp <- FeaturePlot(sc_singleR_decoder, features = gene_tmp, reduction = "umap") + ggtitle(paste0(gene_tmp,"--",name))
+  MarkerGene_Featureplot_list[[name]] <- Featureplot_tmp
+}
+
+MarkerGene_Violinplot_list <- list()
+for (name in names(core_markers_named)) {
+  gene_tmp <- core_markers_named[[name]]
+  Violinplot_tmp <- VlnPlot(sc_singleR_decoder, features = gene_tmp, pt.size = 0) +
+    ggtitle(paste0(gene_tmp, " -- ", name)) +
+    theme_classic(base_size = title_size) +
+    theme(
+      legend.position = "none",
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    )
+  MarkerGene_Violinplot_list[[name]] <- Violinplot_tmp
+}
+
+# out pdf-----------------------------------------------------------------------
+## dimplot
+pdf_name <- paste0(fig_dir,"02_Dimplot_FirstroundClustering.pdf")
+figure_number <- length(Dimplot_firstRound)
+pdf(pdf_name,width = 6*figure_number,height = 6)
+grid.arrange(grobs = Dimplot_firstRound, ncol = length(Dimplot_firstRound))
+dev.off()
+
+## decoderplot
+pdf_name <- paste0(fig_dir,"04_umap_DECODER_FirstroundClustering.pdf")
+pdf(pdf_name,width = 25,height = 20)
+#grid.arrange(grobs = plots_decoder[1:19], ncol = 5)
+grid.arrange(grobs = plots_decoder, ncol = 5)
+dev.off()
+
+## VAM plot
+for (name in names(VAM_plots)) {
+  out_dir <- paste0(fig_dir, paste0("05_VAM_FirstRound_",name,"/"))
+  if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
+  
+  VAM_plots_ViolinPlot <- VAM_plots[[name]][["ViolinPlot"]]
+  VAM_plots_FeaturePlot <- VAM_plots[[name]][["FeaturePlot"]]
+  
+  for (name_2 in names(VAM_plots_FeaturePlot)) {
+    pdf_name <- paste0(out_dir, name_2,"_", name,".pdf")
+    pdf(pdf_name, width = 25, height = 8) 
+    
+    featuresTmp_list <- names(VAM_plots_FeaturePlot[[name_2]])
+    
+    feature_groups <- split(featuresTmp_list, ceiling(seq_along(featuresTmp_list) / 4))
+    
+    for (group in feature_groups) {
+      
+      n_plot <- length(group)
+      
+      
+      n_blank <- 4 - n_plot
+      empty_plot <- ggplot() + theme_void()
+      
+      
+      plots_row1 <- lapply(group, function(fea) VAM_plots_FeaturePlot[[name_2]][[fea]])
+      plots_row1 <- c(plots_row1, rep(list(empty_plot), n_blank))
+      
+      
+      plots_row2 <- lapply(group, function(fea) VAM_plots_ViolinPlot[[name_2]][[fea]])
+      plots_row2 <- c(plots_row2, rep(list(empty_plot), n_blank))
+      
+      grid.arrange(grobs = c(plots_row1, plots_row2), ncol = 4)
+    }
+    
+    
+    dev.off()
+    
+  }
+}
+
+## SeuratAddModuleScore plot
+for (name in names(Plot_SeruatEnrich)) {
+  out_dir <- paste0(fig_dir, paste0("06_SeuratAddModuleScore_FirstRound_",name,"/"))
+  if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
+  
+  plots_ViolinPlot <- Plot_SeruatEnrich[[name]][["ViolinPlot"]]
+  plots_FeaturePlot <- Plot_SeruatEnrich[[name]][["FeaturePlot"]]
+  
+  for (name_2 in names(plots_FeaturePlot)) {
+    pdf_name <- paste0(out_dir, name_2,"_", name,".pdf")
+    pdf(pdf_name, width = 25, height = 8) 
+    
+    featuresTmp_list <- names(plots_FeaturePlot[[name_2]])
+    
+    feature_groups <- split(featuresTmp_list, ceiling(seq_along(featuresTmp_list) / 4))
+    
+    for (group in feature_groups) {
+      
+      n_plot <- length(group)
+      
+      
+      n_blank <- 4 - n_plot
+      empty_plot <- ggplot() + theme_void()
+      
+      
+      plots_row1 <- lapply(group, function(fea) plots_FeaturePlot[[name_2]][[fea]])
+      plots_row1 <- c(plots_row1, rep(list(empty_plot), n_blank))
+      
+      
+      plots_row2 <- lapply(group, function(fea) plots_ViolinPlot[[name_2]][[fea]])
+      plots_row2 <- c(plots_row2, rep(list(empty_plot), n_blank))
+      
+      grid.arrange(grobs = c(plots_row1, plots_row2), ncol = 4)
+    }
+    
+    
+    dev.off()
+    
+  }
+}
+
+
+## marker gene feature plot
+pdf_name <- paste0(fig_dir,"06_MarkerGene_featureplot_FirstroundClustering.pdf")
+ncol_plot <- 3
+figure_number <- length(MarkerGene_Featureplot_list)
+nrow_plot <- ceiling(figure_number / ncol_plot)
+pdf(pdf_name, width = 5 * ncol_plot, height = 5 * nrow_plot)
+grid.arrange(grobs = MarkerGene_Featureplot_list, ncol = 3)
+dev.off()
+
+pdf_name <- paste0(fig_dir,"07_MarkerGene_violinplot_FirstroundClustering.pdf")
+figure_number <- length(MarkerGene_Violinplot_list)
+pdf(pdf_name, width = 10 , height = 2 * figure_number)
+grid.arrange(grobs = MarkerGene_Violinplot_list, ncol = 1)
+dev.off()
