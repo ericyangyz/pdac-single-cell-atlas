@@ -57,10 +57,13 @@ The 25 genes of each side of the tumor (Basal-like, Classical) and CAF (proCAF, 
 **c** As in b, colored by dataset.
 **d** As in c, without batch correction.
 
-**Supplementary Figure 2 | Epithelial subclusters of each dataset.**
-UMAP of the epithelial cells of each dataset after subclustering, colored by subcluster call (as in Fig. 3b); numbers in parentheses, epithelial cells. Grunwald (CAF cultures) has no epithelial cells. *, single-nucleus RNA-seq.
+**Supplementary Figure 2 | Epithelial subclusters of each dataset and all datasets together.**
+**a** UMAP of the epithelial cells of each dataset after subclustering, colored by subcluster call (as in Fig. 3b); numbers in parentheses, epithelial cells. Grunwald (CAF cultures) has no epithelial cells. *, single-nucleus RNA-seq.
+**b** UMAP of the epithelial cells of all 14 datasets in a together after Harmony correction for study, colored by subcluster call as in a (calls from each dataset's own subclustering); number in parentheses, cells.
+**c** As in b, colored by dataset.
+**d** As in c, without batch correction.
 
-**Supplementary Figure 3 | CAF subclusters of each dataset.**
+**Supplementary Figure 3 | CAF subclusters of each dataset and all datasets together.**
 As in Supplementary Fig. 2, for CAFs (calls as in Fig. 4b). Moncada's 13 CAFs could not be subclustered.
 
 **Supplementary Figure 4 | Master list genes across datasets.**

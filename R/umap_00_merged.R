@@ -1,4 +1,5 @@
-# prep: one umap of all 15 units for supp fig 1b-d, made like round 1 (SCISSORS::PrepareData settings) + Harmony by study
+# prep: one umap of all 15 units (supp fig 1b-d) or of their subclustered cells (supp fig 2b-d Epi, 3b-d Fib), made like round 1 + Harmony by study
+## run: --args all | Epi | Fib (no argument = all)
 # round 1 per dataset (data_scRNAseq/<unit>/R/03_FirstRoundClustering.R): PrepareData(use.sct = TRUE, n.HVG = 3000, regress.mt = TRUE,
 #   n.PC = 20, which.dim.reduc = c("tsne", "umap"), initial.resolution = .5) = SCTransform -> RunPCA -> RunUMAP (uwot, lr 0.05, seed 312) -> clusters
 # here: same SCTransform per study (split layers), same PCA / UMAP settings; added: Harmony by study; skipped: tSNE, clustering, annotation
@@ -12,6 +13,9 @@ paths <- c("UNC-sc" = "UNC-sc", Peng = "Peng/PDAC", Werba = "Werba", Zhou = "Zho
            CSY = "Chan-seng-yue/resectable", Zhang = "Zhang/primary", Lin = "Lin/PDAC_subset",
            Steele = "Steele/PDAC_subset", Hwang = "Hwang", Elyada = "Elyada", Grunwald = "Grunwald",
            Lee = "Lee/PDAC", Moncada = "Moncada")
+compartment <- commandArgs(trailingOnly = TRUE)[1]
+if (is.na(compartment)) compartment <- "all"
+suffix <- if (compartment == "all") "" else paste0("_", compartment)   ## output names; all keeps the supp fig 1 names
 
 # Step 1: counts + metadata from every 07 object (percent_MT on each unit's full gene set, as PrepareData does)
 counts_list <- list(); meta_list <- list()
@@ -31,6 +35,17 @@ for (study in names(paths)) {
   mt_genes <- grep("^MT-|^mt-", rownames(counts))
   cell_ids <- paste0(unit, "_", colnames(obj))
   colnames(counts) <- cell_ids
+  if (compartment != "all") {                     ## only the cells subclustered in each unit (umap_00_extract.R tables); none: study left out
+    subclustered <- c()
+    for (unit_key in unique(unit)) {
+      file_name <- paste0(out, compartment, "_", unit_key, ".csv.gz")
+      if (file.exists(file_name)) subclustered <- c(subclustered, paste0(unit_key, "_", read.csv(gzfile(file_name), colClasses = c(cell = "character"))$cell))
+    }
+    keep <- cell_ids %in% subclustered
+    step(study, sum(keep), "of", length(subclustered), compartment, "cells found")
+    if (sum(keep) == 0) { rm(obj, rna); next }
+    counts <- counts[, keep, drop = FALSE]; meta <- meta[keep, ]; unit <- unit[keep]; cell_ids <- cell_ids[keep]
+  }
   counts_list[[study]] <- counts
   meta_list[[study]] <- data.frame(cell = cell_ids, unit = unit, study = study, sample = as.character(meta[[sample_column]]),
                                    label = as.character(meta$label),
@@ -42,7 +57,7 @@ for (study in names(paths)) {
 # Step 2: genes found in every unit (cross-dataset merge)
 gene_sets <- lapply(counts_list, rownames)
 shared_genes <- Reduce(intersect, gene_sets)
-step("genes in all 14 studies:", length(shared_genes))
+step("genes in all", length(gene_sets), "studies:", length(shared_genes))
 step("genes in all but Grunwald:", length(Reduce(intersect, gene_sets[names(gene_sets) != "Grunwald"])))
 counts_all <- do.call(cbind, lapply(counts_list, function(m) m[shared_genes, ]))
 meta_all <- do.call(rbind, meta_list); rownames(meta_all) <- meta_all$cell
@@ -63,7 +78,7 @@ merged <- RunUMAP(merged, umap.method = "uwot", dims = 1:20, n.components = 2, l
 step("UMAP (no batch correction) done")
 ## checkpoint: Harmony only needs the PCA + study labels, so a later failure does not cost the 2 h SCTransform again
 saveRDS(list(pca = Embeddings(merged, "pca"), umap_unintegrated = Embeddings(merged, "umap_unintegrated"),
-             study = merged$study, variable_features = VariableFeatures(merged)), paste0(out, "merged_pca_checkpoint.rds"))
+             study = merged$study, variable_features = VariableFeatures(merged)), paste0(out, "merged_pca_checkpoint", suffix, ".rds"))
 
 # Step 4: Harmony by study (the only added step), then the same UMAP on it
 ## harmony 2.0.5 dropped HarmonyMatrix, which Seurat 5.2.0 HarmonyIntegration still calls (job 10499518 failed here), so call RunHarmony directly
@@ -79,8 +94,8 @@ umap_raw <- Embeddings(merged, "umap_unintegrated"); umap_harmony <- Embeddings(
 coords <- data.frame(meta_all[colnames(merged), c("cell", "unit", "study", "sample", "label")],
                      raw_u1 = round(umap_raw[, 1], 4), raw_u2 = round(umap_raw[, 2], 4),
                      harmony_u1 = round(umap_harmony[, 1], 4), harmony_u2 = round(umap_harmony[, 2], 4))
-write.csv(coords, gzfile(paste0(out, "merged_umap_coords.csv.gz")), row.names = FALSE)
+write.csv(coords, gzfile(paste0(out, "merged_umap_coords", suffix, ".csv.gz")), row.names = FALSE)
 saveRDS(list(pca = Embeddings(merged, "pca"), harmony = Embeddings(merged, "harmony"), variable_features = VariableFeatures(merged)),
-        paste0(out, "merged_embeddings.rds"))
+        paste0(out, "merged_embeddings", suffix, ".rds"))
 print(table(coords$unit))
 step("all done")
